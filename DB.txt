@@ -1,0 +1,82 @@
+drop database if exists DreamGame;
+create database DreamGame;
+use DreamGame;
+-- 1. 유저 정보 및 포인트 테이블
+CREATE TABLE USERS (
+    user_id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '사용자 고유 ID',
+    id VARCHAR(255) UNIQUE NOT NULL COMMENT '사용자 로그인 이메일',
+    nickname VARCHAR(50) UNIQUE NOT NULL COMMENT '사용자 닉네임',
+    current_points INT NOT NULL DEFAULT 0 COMMENT '현재 보유 포인트 잔액',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '계정 생성 시간',
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '최종 정보 수정 시간',
+    last_attendance_date DATETIME NULL DEFAULT NULL COMMENT '마지막 출석체크 시간'
+) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- 2. 포인트 거래/사용 기록 테이블
+CREATE TABLE TRANSACTION_LOG (
+    transaction_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    
+    user_id BIGINT NOT NULL,                     
+    
+    transaction_type ENUM('EARN', 'SPEND', 'DRAW', 'BET', 'WIN') NOT NULL, 
+    
+    amount INT NOT NULL,
+    balance_after_transaction INT NOT NULL,               
+    description VARCHAR(255) NULL,               
+    
+    related_game VARCHAR(50) NULL,
+    transaction_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    -- 외래 키 설정: 참조하는 테이블 이름을 정확히 명시
+    FOREIGN KEY (user_id) REFERENCES USERS(user_id) ON DELETE CASCADE
+) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- 3. 경쟁 게임 랭킹 및 통계 테이블
+CREATE TABLE game_ranking (
+    ranking_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    user_id BIGINT NOT NULL,
+    game_name VARCHAR(50) NOT NULL,
+    playtime INT NOT NULL DEFAULT 0,
+    win_count INT NOT NULL DEFAULT 0,
+    lose_count INT NOT NULL DEFAULT 0,
+    draw_count INT NOT NULL DEFAULT 0,
+    elo_score INT NOT NULL DEFAULT 1000,
+
+    -- 외래 키 설정: user_id는 user 테이블의 user_id를 참조
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+    
+    -- 유저당 같은 게임에 대한 기록은 하나만 존재하도록 UNIQUE 제약 설정
+    UNIQUE KEY uk_user_game (user_id, game_name) 
+) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE Matching_Queue (
+    -- 기본 PK (대기열은 생성/삭제가 빈번하므로 BIGINT 권장)
+    queue_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    
+    -- 사용자 정보
+    user_id BIGINT NOT NULL,           -- User 테이블의 ID 타입에 맞춤 (보통 BIGINT)
+    game_type VARCHAR(50) NOT NULL,    -- 'omok', 'chess' 등
+    
+    -- ★ 핵심 수정: 코드와의 일관성을 위해 ranking_score -> elo_score로 변경
+    elo_score INT NOT NULL,            
+    
+    -- 베팅 정보
+    bet_amount INT NOT NULL,           
+    
+    -- 매칭 상태 관리 (중복 매칭 방지용)
+    status ENUM('WAITING', 'MATCHED', 'CANCELLED') DEFAULT 'WAITING',
+
+    -- 시간 정보
+    queued_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    
+    -- (선택 사항) 매칭이 성사되었을 때 게임 방 ID를 기록
+    matched_game_id BIGINT DEFAULT NULL,
+
+    -- ★ 성능 최적화: 매칭 검색 속도를 위한 복합 인덱스
+    -- "같은 게임 + 같은 베팅금액"인 사람들 중에서 "점수"와 "시간"으로 정렬해야 하므로 필수입니다.
+    INDEX idx_matchmaking (game_type, bet_amount, status, elo_score, queued_at),
+
+    -- 외래 키 설정: user_id는 USERS 테이블의 user_id를 참조
+    FOREIGN KEY (user_id) REFERENCES USERS(user_id) ON DELETE CASCADE
+) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+select * from users;
+select * from transaction_log;
+select * from game_ranking;
+

@@ -1,0 +1,21 @@
+.rank-Bronze {
+    color: #AAAAAA;
+}
+
+.rank-Silver {
+    color: #00BFFF;
+}
+
+.rank-Gold {
+    color: #FFC72C;
+}
+
+.rank-Platinum {
+    color: #39FF14;
+    text-shadow: 0 0 5px #39FF14, 0 0 10px #39FF14, 0 0 15px #39FF14; /* Glow Effect */
+}
+
+.rank-Diamond {
+    color: #FF00FF;
+    text-shadow: 0 0 5px #FF00FF, 0 0 10px #FF00FF, 0 0 15px #FF00FF; /* Glow Effect */
+} 

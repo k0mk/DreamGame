@@ -1,0 +1,34 @@
+# Spring Mail Properties
+spring:
+  application:
+    name: game
+  mvc:
+    view:
+      prefix: /WEB-INF/views/
+      suffix: .jsp
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ymyj7353@gmail.com # 실제 Gmail 계정으로 변경하세요.
+    password: zaewmcuswkspdfyz # 실제 Gmail 앱 비밀번호로 변경하세요.
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+  datasource:
+    url: jdbc:mysql://localhost:3306/Dreamgame?serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+    username: root
+    password:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: 94303611748-87efe9uaeg7o4emup62u42mdps3j7cgb.apps.googleusercontent.com
+            client-secret: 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
+            scope:
+              - email
+              - profile
